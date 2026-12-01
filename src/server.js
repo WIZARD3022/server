@@ -4,7 +4,7 @@ const app = require('./app');
 const database = require('./config/database');
 const { verifyMailTransport } = require('./config/mail');
 
-//checking just
+//checking just on
 
 const PORT = process.env.PORT || 3000;
 
