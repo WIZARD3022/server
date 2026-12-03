@@ -9,7 +9,7 @@ const definition = {
   CartItem: { _id: id, userId: String, productId: String, title: String, type: String, price: Number, quantity: { type: Number, default: 1 }, config: mongoose.Schema.Types.Mixed, imageUrl: String, isSelected: { type: Boolean, default: true } },
   Product: { _id: id, name: String, shortDescription: String, description: String, price: Number, originalPrice: Number, discountPercentage: Number, images: [String], category: String, brand: String, stock: Number, isAvailable: { type: Boolean, default: true }, isFeatured: Boolean, isTrending: Boolean, isBestSeller: Boolean, isDealOfTheDay: Boolean, averageRating: Number, totalReviews: Number, specifications: mongoose.Schema.Types.Mixed, tags: [String], seller: String },
   Category: { _id: id, name: { type: String, unique: true }, icon: String, order: Number, isActive: { type: Boolean, default: true } },
-  Order: { _id: id, orderNumber: { type: String, unique: true }, userId: String, type: String, status: { type: String, default: 'ORDER_RECEIVED' }, totalAmount: Number, discount: Number, paymentMethod: String, pickupPoint: String, config: mongoose.Schema.Types.Mixed, documentUrl: String },
+  Order: { _id: id, orderNumber: { type: String, unique: true }, userId: String, type: String, status: { type: String, default: 'ORDER_RECEIVED' }, totalAmount: Number, discount: Number, paymentMethod: String, pickupPoint: String, config: mongoose.Schema.Types.Mixed, documentUrl: String, vendingOtp: String, isVendingMachine: Boolean },
   Transaction: { _id: id, userId: String, title: String, amount: Number, type: String, status: { type: String, default: 'COMPLETED' }, icon: String, paymentMethod: String, timestamp: { type: Date, default: Date.now } },
   Wishlist: { _id: id, userId: String, productId: String, addedAt: { type: Date, default: Date.now } },
   Review: { _id: id, userId: String, productId: String, rating: Number, comment: String, timestamp: { type: Date, default: Date.now } },
@@ -33,8 +33,32 @@ const definition = {
 
 folder: {
     type: String,
-    enum: ["normal", "express", "cash"]
+    enum: ["normal", "express", "cash", "vending_machine"],
+    default: "normal"
 },
+
+fulfillmentType: {
+    type: String,
+    enum: ["IN_HOUSE", "VENDING_MACHINE"],
+    default: "IN_HOUSE"
+},
+
+isVendingMachine: {
+    type: Boolean,
+    default: false
+},
+
+vendingOtp: {
+    type: String,
+    index: true
+},
+
+isVendingReleased: {
+    type: Boolean,
+    default: false
+},
+
+vendingReleasedAt: Date,
 
 priority: {
     type: Number,

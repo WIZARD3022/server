@@ -47,3 +47,72 @@ exports.cancelJob = async (req, res, next) => {
     res.json({ success: true, data: responseJob(job.toObject()) });
   } catch (e) { next(e); }
 };
+
+exports.releaseVendingJob = async (req, res, next) => {
+  try {
+    const { otp, orderId } = req.body;
+
+    if (!otp && !orderId) {
+      return res.status(400).json({ success: false, message: 'OTP or Order ID is required' });
+    }
+
+    const db = require('../services/db.service');
+
+    let where = {};
+    if (otp) {
+      where.vendingOtp = otp.toString().trim();
+    } else if (orderId) {
+      where.orderId = orderId;
+      where.isVendingMachine = true;
+    }
+
+    const job = await db.printJob.findFirst({ where });
+
+    if (!job) {
+      return res.status(404).json({
+        success: false,
+        message: 'Invalid Vending Release OTP. Please check the 6-digit code on your order screen.'
+      });
+    }
+
+    if (job.isVendingReleased) {
+      return res.status(400).json({
+        success: false,
+        message: 'This print job has already been released and printed.'
+      });
+    }
+
+    const updatedJob = await db.printJob.update({
+      where: { id: job.id },
+      data: {
+        status: 'processing',
+        isVendingReleased: true,
+        vendingReleasedAt: new Date()
+      }
+    });
+
+    if (job.orderId) {
+      await db.order.update({
+        where: { id: job.orderId },
+        data: { status: 'PRINTING_IN_PROGRESS' }
+      });
+    }
+
+    await db.notification.create({
+      data: {
+        userId: job.userId,
+        title: 'Vending Print Started! 🖨️',
+        message: `Your document "${job.uploadFilename || 'Print Job'}" has been released and is printing now on the Vending Machine!`,
+        icon: 'printing'
+      }
+    });
+
+    res.json({
+      success: true,
+      message: 'OTP Verified! Printing started automatically on the Vending Machine.',
+      data: updatedJob
+    });
+  } catch (e) {
+    next(e);
+  }
+};

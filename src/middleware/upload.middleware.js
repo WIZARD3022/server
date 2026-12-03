@@ -53,11 +53,13 @@ const Expressupload = createUpload('express');
 const Normalupload = createUpload('normal');
 const Bannersupload = createUpload('banners');
 const Productsupload = createUpload('products');
+const VendingMachineupload = createUpload('vending_machine');
 
 module.exports = {
   Expressupload,
   Normalupload,
   Bannersupload,
   Productsupload,
+  VendingMachineupload,
   uploadRoot
 };

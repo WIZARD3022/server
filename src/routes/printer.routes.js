@@ -12,4 +12,5 @@ router.get('/options', auth, controller.options);
 router.get('/jobs', auth, controller.listJobs);
 router.get('/jobs/:jobId', auth, controller.getJob);
 router.delete('/jobs/:jobId', auth, controller.cancelJob);
+router.post('/vending/release', auth, controller.releaseVendingJob);
 module.exports = router;

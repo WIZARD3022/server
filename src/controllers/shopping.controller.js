@@ -696,20 +696,45 @@ exports.createOrder = async (req, res) => {
         });
       }
 
+      // Check if any print item is for Vending Machine
+      let hasVendingItem = false;
+      let generatedVendingOtp = null;
+
+      for (const item of items) {
+        if (item.type === 'Printing' || item.type === 'print') {
+          const config = item.config || {};
+          if (config.isVendingMachine === true || config.fulfillmentType === 'VENDING_MACHINE' || config.destination === 'vending_machine') {
+            hasVendingItem = true;
+            break;
+          }
+        }
+      }
+
+      if (hasVendingItem) {
+        generatedVendingOtp = Math.floor(100000 + Math.random() * 900000).toString();
+      }
+
       // 3. Create Print Jobs for printing items
       for (const item of items) {
         if (item.type === 'Printing' || item.type === 'print') {
           const config = item.config || {};
-          const fileplace = config.documentUrl.split('uploads/')[1].split('/')[1] || '';
-          console.log("file url:", fileplace);
+          const isVending = config.isVendingMachine === true || config.fulfillmentType === 'VENDING_MACHINE' || config.destination === 'vending_machine';
+          const rawFolder = config.documentUrl && config.documentUrl.includes('uploads/') ? (config.documentUrl.split('uploads/')[1].split('/')[0] || 'normal') : 'normal';
+          const fileFolder = isVending ? 'vending_machine' : rawFolder;
+          const itemOtp = isVending ? (generatedVendingOtp || Math.floor(100000 + Math.random() * 900000).toString()) : null;
+
           await tx.printJob.create({
             data: {
               userId,
               orderId: order.id,
               uploadFilename: item.productName || item.title || 'Document',
-              originalName: fileplace,
+              originalName: fileFolder,
               file: config.documentUrl || '',
               status: 'pending',
+              folder: isVending ? 'vending_machine' : (config.isExpress ? 'express' : 'normal'),
+              fulfillmentType: isVending ? 'VENDING_MACHINE' : 'IN_HOUSE',
+              isVendingMachine: isVending,
+              vendingOtp: itemOtp,
               options: {
                 copies: parseInt(item.quantity) || 1,
                 paperSize: config.paperSize || 'A4',
@@ -719,12 +744,25 @@ exports.createOrder = async (req, res) => {
                 scaling: config.scaling || 'fit',
                 binding: config.binding && config.binding !== 'None',
                 folders: config.folders || 0,
-                // Include any other relevant config
+                isVendingMachine: isVending,
+                vendingOtp: itemOtp,
+                fulfillmentType: isVending ? 'VENDING_MACHINE' : 'IN_HOUSE',
                 ...config
               }
             }
           });
         }
+      }
+
+      // Update Order with vending info
+      if (hasVendingItem && generatedVendingOtp) {
+        await tx.order.update({
+          where: { id: order.id },
+          data: {
+            vendingOtp: generatedVendingOtp,
+            isVendingMachine: true
+          }
+        });
       }
 
       // 4. Clear Cart for the items placed (simplified: clear all for now)

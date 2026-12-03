@@ -2,13 +2,15 @@ const express = require('express');
 const router = express.Router();
 const uploadController = require('../controllers/upload.controller');
 const { authMiddleware } = require('../middleware/auth.middleware');
-const { Expressupload, Normalupload, Bannersupload, Productsupload } = require('../middleware/upload.middleware');
+const { Expressupload, Normalupload, Bannersupload, Productsupload, VendingMachineupload } = require('../middleware/upload.middleware');
 
 const uploaders = {
   express: Expressupload,
   normal: Normalupload,
   banners: Bannersupload,
-  products: Productsupload
+  products: Productsupload,
+  vending_machine: VendingMachineupload,
+  vending: VendingMachineupload
 };
 
 const uploadByType = (req, res, next) => {
