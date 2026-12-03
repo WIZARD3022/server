@@ -4,7 +4,9 @@ const path = require('path');
 const config = require('../config/printer');
 
 const createPrinterUpload = type => {
-  const folder = type === 'express' ? 'express' : 'normal';
+  let folder = 'normal';
+  if (type === 'express') folder = 'express';
+  else if (type === 'vending_machine' || type === 'vending') folder = 'vending_machine';
   return multer({
     storage: multer.diskStorage({
       destination: (req, file, cb) => {
@@ -42,5 +44,6 @@ const middlewareFor = type => (req, res, next) => {
 
 module.exports = {
   normal: middlewareFor('normal'),
-  express: middlewareFor('express')
+  express: middlewareFor('express'),
+  vending_machine: middlewareFor('vending_machine')
 };

@@ -20,7 +20,7 @@ const uploadByType = (req, res, next) => {
   if (!uploader) {
     return res.status(400).json({
       success: false,
-      message: 'Invalid type. Use /file/normal or /file/express'
+      message: 'Invalid type. Use normal, express, or vending_machine'
     });
   }
 
