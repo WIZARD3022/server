@@ -15,6 +15,21 @@ exports.print = async (req, res, next) => {
 };
 exports.status = async (req, res, next) => { try { res.json({ success: true, data: await cups.status() }); } catch (e) { next(e); } };
 exports.options = async (req, res, next) => { try { res.json({ success: true, data: await cups.options() }); } catch (e) { next(e); } };
+exports.queueStats = async (req, res, next) => {
+  try {
+    const activeJobs = await PrintJob.find({ status: { $in: ['pending', 'submitted', 'processing'] } }).lean();
+    let totalPages = 0;
+    activeJobs.forEach(job => {
+      if (job.options && job.options.pages) {
+        totalPages += (parseInt(job.options.pages) * (parseInt(job.options.copies) || 1));
+      } else {
+        totalPages += 10; // estimate if unknown
+      }
+    });
+    res.json({ success: true, data: { activeJobsCount: activeJobs.length, totalPagesInQueue: totalPages } });
+  } catch (e) { next(e); }
+};
+
 exports.listJobs = async (req, res, next) => {
   try {
     const filter = req.user.role === 'ADMIN' ? {} : { userId: req.user.id };
