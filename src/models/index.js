@@ -9,7 +9,7 @@ const definition = {
   CartItem: { _id: id, userId: String, productId: String, title: String, type: String, price: Number, quantity: { type: Number, default: 1 }, config: mongoose.Schema.Types.Mixed, imageUrl: String, isSelected: { type: Boolean, default: true } },
   Product: { _id: id, name: String, shortDescription: String, description: String, price: Number, originalPrice: Number, discountPercentage: Number, images: [String], category: String, brand: String, stock: Number, isAvailable: { type: Boolean, default: true }, isFeatured: Boolean, isTrending: Boolean, isBestSeller: Boolean, isDealOfTheDay: Boolean, averageRating: Number, totalReviews: Number, specifications: mongoose.Schema.Types.Mixed, tags: [String], seller: String },
   Category: { _id: id, name: { type: String, unique: true }, icon: String, order: Number, isActive: { type: Boolean, default: true } },
-  Order: { _id: id, orderNumber: { type: String, unique: true }, userId: String, type: String, status: { type: String, default: 'ORDER_RECEIVED' }, totalAmount: Number, discount: Number, paymentMethod: String, pickupPoint: String, config: mongoose.Schema.Types.Mixed, documentUrl: String, vendingOtp: String, isVendingMachine: Boolean },
+  Order: { _id: id, orderNumber: { type: String, unique: true }, userId: String, type: String, status: { type: String, default: 'ORDER_RECEIVED' }, totalAmount: Number, discount: Number, deliveryFee: { type: Number, default: 0 }, paymentMethod: String, pickupPoint: String, config: mongoose.Schema.Types.Mixed, documentUrl: String, vendingOtp: String, isVendingMachine: Boolean, createdAt: { type: Date, default: Date.now } },
   Transaction: { _id: id, userId: String, title: String, amount: Number, type: String, status: { type: String, default: 'COMPLETED' }, icon: String, paymentMethod: String, timestamp: { type: Date, default: Date.now } },
   Wishlist: { _id: id, userId: String, productId: String, addedAt: { type: Date, default: Date.now } },
   Review: { _id: id, userId: String, productId: String, rating: Number, comment: String, timestamp: { type: Date, default: Date.now } },
@@ -123,6 +123,7 @@ queuePosition: {
     imageUrl: String,
     isActive: { type: Boolean, default: true },
     order: { type: Number, default: 0 },
+    deliveryCharge: { type: Number, default: 0 },
     createdAt: { type: Date, default: Date.now },
     updatedAt: { type: Date, default: Date.now }
   },

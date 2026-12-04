@@ -858,7 +858,7 @@ exports.getAllPickupPoints = async (req, res) => {
 
 exports.createPickupPoint = async (req, res) => {
   try {
-    const { name, description, imageUrl, isActive, order } = req.body;
+    const { name, description, imageUrl, isActive, order, deliveryCharge } = req.body;
     if (!name || !name.trim()) {
       return res.status(400).json({ success: false, message: 'Pickup point name is required' });
     }
@@ -869,7 +869,8 @@ exports.createPickupPoint = async (req, res) => {
         description: (description || '').trim(),
         imageUrl: (imageUrl || '').trim(),
         isActive: isActive !== false,
-        order: Number(order || 0)
+        order: Number(order || 0),
+        deliveryCharge: Number(deliveryCharge || 0)
       }
     });
 
@@ -881,7 +882,7 @@ exports.createPickupPoint = async (req, res) => {
 
 exports.updatePickupPoint = async (req, res) => {
   try {
-    const { name, description, imageUrl, isActive, order } = req.body;
+    const { name, description, imageUrl, isActive, order, deliveryCharge } = req.body;
     const { id } = req.params;
 
     const existing = await db.pickupPoint.findUnique({ where: { id } });
@@ -894,7 +895,8 @@ exports.updatePickupPoint = async (req, res) => {
         description: description !== undefined ? description.trim() : existing.description,
         imageUrl: imageUrl !== undefined ? imageUrl.trim() : existing.imageUrl,
         isActive: isActive !== undefined ? Boolean(isActive) : existing.isActive,
-        order: order !== undefined ? Number(order) : existing.order
+        order: order !== undefined ? Number(order) : existing.order,
+        deliveryCharge: deliveryCharge !== undefined ? Number(deliveryCharge) : existing.deliveryCharge
       }
     });
 
