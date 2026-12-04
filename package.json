@@ -13,7 +13,7 @@
         "axios": "^1.21.0",
         "bcrypt": "^5.1.1",
         "compression": "^1.8.1",
-        "cors": "^2.8.5",
+        "cors": "^2.8.6",
         "docx-pdf": "^0.0.1",
         "docxtemplater": "^3.71.1",
         "dotenv": "^16.6.1",
