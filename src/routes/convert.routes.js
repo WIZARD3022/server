@@ -46,4 +46,66 @@ router.post('/word-to-pdf', upload.single('file'), async (req, res) => {
   }
 });
 
+// Excel to PDF conversion
+router.post('/excel-to-pdf', upload.single('file'), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ success: false, message: 'No file uploaded' });
+    }
+
+    const form = new FormData();
+    form.append('files', req.file.buffer, {
+      filename: req.file.originalname || 'document.xlsx',
+      contentType: req.file.mimetype || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    });
+
+    const response = await axios.post('https://demo.gotenberg.dev/forms/libreoffice/convert', form, {
+      headers: {
+        ...form.getHeaders()
+      },
+      responseType: 'arraybuffer',
+      timeout: 30000
+    });
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="converted_${Date.now()}.pdf"`);
+    res.send(response.data);
+
+  } catch (error) {
+    console.error('Excel to PDF Error:', error.message);
+    res.status(500).json({ success: false, message: 'Failed to convert spreadsheet. Conversion server might be busy. Error: ' + error.message });
+  }
+});
+
+// PPTX to PDF conversion
+router.post('/pptx-to-pdf', upload.single('file'), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ success: false, message: 'No file uploaded' });
+    }
+
+    const form = new FormData();
+    form.append('files', req.file.buffer, {
+      filename: req.file.originalname || 'presentation.pptx',
+      contentType: req.file.mimetype || 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+    });
+
+    const response = await axios.post('https://demo.gotenberg.dev/forms/libreoffice/convert', form, {
+      headers: {
+        ...form.getHeaders()
+      },
+      responseType: 'arraybuffer',
+      timeout: 30000
+    });
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="converted_${Date.now()}.pdf"`);
+    res.send(response.data);
+
+  } catch (error) {
+    console.error('PPTX to PDF Error:', error.message);
+    res.status(500).json({ success: false, message: 'Failed to convert presentation. Conversion server might be busy. Error: ' + error.message });
+  }
+});
+
 module.exports = router;

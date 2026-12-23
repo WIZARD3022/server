@@ -46,6 +46,8 @@ const sendOrderEmail = async (user, order, trackUrl = '#', invoiceUrl = '#') => 
     cid: 'order_qrcode'
   }] : [];
 
+  const otp = order.vendingOtp || (order.config && order.config.vendingOtp) || null;
+
   return sendMail({
     to: user && user.email,
     subject: `UniKart order ${orderNum} confirmed`,
@@ -57,7 +59,8 @@ const sendOrderEmail = async (user, order, trackUrl = '#', invoiceUrl = '#') => 
       new Date().toLocaleString(),
       trackUrl,
       invoiceUrl,
-      'cid:order_qrcode'
+      'cid:order_qrcode',
+      otp
     ),
     attachments
   });

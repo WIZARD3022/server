@@ -696,23 +696,22 @@ exports.createOrder = async (req, res) => {
         });
       }
 
-      // Check if any print item is for Vending Machine
+      // Check if any print item exists or if order type is Printing
       let hasVendingItem = false;
-      let generatedVendingOtp = null;
+      let isPrintingOrder = type === 'Printing';
 
       for (const item of items) {
         if (item.type === 'Printing' || item.type === 'print') {
+          isPrintingOrder = true;
           const config = item.config || {};
           if (config.isVendingMachine === true || config.fulfillmentType === 'VENDING_MACHINE' || config.destination === 'vending_machine') {
             hasVendingItem = true;
-            break;
           }
         }
       }
 
-      if (hasVendingItem) {
-        generatedVendingOtp = Math.floor(100000 + Math.random() * 900000).toString();
-      }
+      // Generate a 6-digit OTP for ALL printing orders
+      const generatedPrintingOtp = isPrintingOrder ? Math.floor(100000 + Math.random() * 900000).toString() : null;
 
       // 3. Create Print Jobs for printing items
       for (const item of items) {
@@ -721,7 +720,7 @@ exports.createOrder = async (req, res) => {
           const isVending = config.isVendingMachine === true || config.fulfillmentType === 'VENDING_MACHINE' || config.destination === 'vending_machine';
           const rawFolder = config.documentUrl && config.documentUrl.includes('uploads/') ? (config.documentUrl.split('uploads/')[1].split('/')[0] || 'normal') : 'normal';
           const fileFolder = isVending ? 'vending_machine' : rawFolder;
-          const itemOtp = isVending ? (generatedVendingOtp || Math.floor(100000 + Math.random() * 900000).toString()) : null;
+          const itemOtp = generatedPrintingOtp;
 
           await tx.printJob.create({
             data: {
@@ -754,13 +753,13 @@ exports.createOrder = async (req, res) => {
         }
       }
 
-      // Update Order with vending info
-      if (hasVendingItem && generatedVendingOtp) {
+      // Always Update Order with printing OTP & config for printing orders
+      if (isPrintingOrder && generatedPrintingOtp) {
         await tx.order.update({
           where: { id: order.id },
           data: {
-            vendingOtp: generatedVendingOtp,
-            isVendingMachine: true
+            vendingOtp: generatedPrintingOtp,
+            isVendingMachine: hasVendingItem
           }
         });
       }
